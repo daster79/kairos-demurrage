@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+title: "kairos-demurrage: Flat Sybil-Invariant Demurrage Over (Liquid + Escrowed) Balances with 7-Language Exact Conformance"
+message: "If you use kairos-demurrage, its formal rounding-bound theorems, or its 7-language conformance vectors in research or production systems, please cite this repository."
+type: software
+authors:
+  - name: "Kairos Rails Contributors"
+version: "1.0.0"
+date-released: "2026-12-22"
+license: MIT
+repository-code: "https://github.com/daster79/kairos-demurrage"
+keywords:
+  - demurrage
+  - sybil-resistance
+  - tokenomics
+  - economics
+  - escrow
+  - fixed-point-arithmetic
+  - bigint
+  - overflow-free
+  - polyglot-conformance
+  - zero-dependencies
+abstract: >-
+  kairos-demurrage is a zero-dependency MIT-licensed specification and 7-language
+  reference library (JavaScript/TypeScript ESM, Java 21, ISO C11, ISO C++20, Go,
+  Rust, and Python 3) implementing flat Sybil-invariant demurrage symmetrically over
+  (liquid + escrowed) balances. Using overflow-free quotient/remainder basis-point
+  decomposition up to INT64_MAX (9,223,372,036,854,775,807) and arbitrary-precision
+  BigInt arithmetic, it eliminates both whale account-splitting and escrow-parking
+  evasion (0.00% systematic evasion) while guaranteeing strict cross-language
+  bit-for-bit conformance.

@@ -1,0 +1,245 @@
+{
+  "spec": "kairos-demurrage-v1",
+  "version": "1.0.0",
+  "license": "MIT",
+  "constants": {
+    "bps_denominator": 10000,
+    "default_demurrage_bps": 50,
+    "int64_max": 9223372036854775807,
+    "int64_min": -9223372036854775808
+  },
+  "single_account_vectors": [
+    {
+      "name": "whale_600k_400k_50bps",
+      "liquid": 600000,
+      "escrowed": 400000,
+      "bps": 50,
+      "expected": {
+        "new_liquid": 597000,
+        "new_escrowed": 398000,
+        "burned_liquid": 3000,
+        "burned_escrowed": 2000,
+        "burned": 5000
+      }
+    },
+    {
+      "name": "escrow_hiding_100pct_50bps",
+      "liquid": 0,
+      "escrowed": 1000000,
+      "bps": 50,
+      "expected": {
+        "new_liquid": 0,
+        "new_escrowed": 995000,
+        "burned_liquid": 0,
+        "burned_escrowed": 5000,
+        "burned": 5000
+      }
+    },
+    {
+      "name": "i64max_50bps",
+      "liquid": 9223372036854775807,
+      "escrowed": 0,
+      "bps": 50,
+      "expected": {
+        "new_liquid": 9177255176670501928,
+        "new_escrowed": 0,
+        "burned_liquid": 46116860184273879,
+        "burned_escrowed": 0,
+        "burned": 46116860184273879
+      }
+    },
+    {
+      "name": "i64max_1bps",
+      "liquid": 9223372036854775807,
+      "escrowed": 0,
+      "bps": 1,
+      "expected": {
+        "new_liquid": 9222449699651090330,
+        "new_escrowed": 0,
+        "burned_liquid": 922337203685477,
+        "burned_escrowed": 0,
+        "burned": 922337203685477
+      }
+    },
+    {
+      "name": "i64max_9999bps",
+      "liquid": 9223372036854775807,
+      "escrowed": 0,
+      "bps": 9999,
+      "expected": {
+        "new_liquid": 922337203685478,
+        "new_escrowed": 0,
+        "burned_liquid": 9222449699651090329,
+        "burned_escrowed": 0,
+        "burned": 9222449699651090329
+      }
+    },
+    {
+      "name": "i64max_10000bps",
+      "liquid": 9223372036854775807,
+      "escrowed": 0,
+      "bps": 10000,
+      "expected": {
+        "new_liquid": 0,
+        "new_escrowed": 0,
+        "burned_liquid": 9223372036854775807,
+        "burned_escrowed": 0,
+        "burned": 9223372036854775807
+      }
+    },
+    {
+      "name": "i64max_both_5000bps_no_sat",
+      "liquid": 9223372036854775807,
+      "escrowed": 9223372036854775807,
+      "bps": 5000,
+      "expected": {
+        "new_liquid": 4611686018427387904,
+        "new_escrowed": 4611686018427387904,
+        "burned_liquid": 4611686018427387903,
+        "burned_escrowed": 4611686018427387903,
+        "burned": 9223372036854775806
+      }
+    },
+    {
+      "name": "i64max_both_5001bps_sat_i64",
+      "liquid": 9223372036854775807,
+      "escrowed": 9223372036854775807,
+      "bps": 5001,
+      "expected": {
+        "new_liquid": 4610763681223702426,
+        "new_escrowed": 4610763681223702426,
+        "burned_liquid": 4612608355631073381,
+        "burned_escrowed": 4612608355631073381,
+        "burned_i64_sat": 9223372036854775807,
+        "burned_exact_bigint": 9225216711262146762
+      }
+    },
+    {
+      "name": "zero_bps_noop",
+      "liquid": 600000,
+      "escrowed": 400000,
+      "bps": 0,
+      "expected": {
+        "new_liquid": 600000,
+        "new_escrowed": 400000,
+        "burned_liquid": 0,
+        "burned_escrowed": 0,
+        "burned": 0
+      }
+    },
+    {
+      "name": "full_10000bps_total_burn",
+      "liquid": 600000,
+      "escrowed": 400000,
+      "bps": 10000,
+      "expected": {
+        "new_liquid": 0,
+        "new_escrowed": 0,
+        "burned_liquid": 600000,
+        "burned_escrowed": 400000,
+        "burned": 1000000
+      }
+    },
+    {
+      "name": "odd_37bps_single",
+      "liquid": 999999,
+      "escrowed": 1234567,
+      "bps": 37,
+      "expected": {
+        "new_liquid": 996300,
+        "new_escrowed": 1230000,
+        "burned_liquid": 3699,
+        "burned_escrowed": 4567,
+        "burned": 8266
+      }
+    }
+  ],
+  "batch_and_sybil_vectors": [
+    {
+      "name": "sybil_10way_60k_40k_50bps",
+      "bps": 50,
+      "account_count": 10,
+      "per_account": { "liquid": 60000, "escrowed": 40000 },
+      "expected": {
+        "total_new_liquid": 597000,
+        "total_new_escrowed": 398000,
+        "total_burned_liquid": 3000,
+        "total_burned_escrowed": 2000,
+        "total_burned": 5000,
+        "rounding_gap": 0,
+        "evasion_zero": true
+      }
+    },
+    {
+      "name": "odd_37bps_3way_split",
+      "bps": 37,
+      "accounts": [
+        { "liquid": 333333, "escrowed": 411522 },
+        { "liquid": 333333, "escrowed": 411522 },
+        { "liquid": 333333, "escrowed": 411523 }
+      ],
+      "expected": {
+        "total_burned": 8265,
+        "single_burned": 8266,
+        "ideal_burn_floor": 8267,
+        "rounding_gap": 2,
+        "max_theoretical_gap": 5
+      }
+    },
+    {
+      "name": "adversarial_10way_199_199_50bps",
+      "bps": 50,
+      "account_count": 10,
+      "per_account": { "liquid": 199, "escrowed": 199 },
+      "expected": {
+        "total_wealth": 3980,
+        "ideal_burn_floor": 19,
+        "total_burned": 0,
+        "rounding_gap": 19,
+        "max_theoretical_gap": 19,
+        "strict_2k_upper_bound": 20
+      }
+    }
+  ],
+  "expected_canonical_conformance_output": {
+    "spec": "kairos-demurrage-v1",
+    "bps_denominator": 10000,
+    "whale_burned_liquid": 3000,
+    "whale_burned_escrowed": 2000,
+    "whale_burned": 5000,
+    "whale_new_liquid": 597000,
+    "whale_new_escrowed": 398000,
+    "sybil10_burned_liquid": 3000,
+    "sybil10_burned_escrowed": 2000,
+    "sybil10_burned": 5000,
+    "sybil10_new_liquid": 597000,
+    "sybil10_new_escrowed": 398000,
+    "sybil10_evasion_zero": true,
+    "escrow100_burned_liquid": 0,
+    "escrow100_burned_escrowed": 5000,
+    "escrow100_burned": 5000,
+    "escrow100_new_escrowed": 995000,
+    "i64max_50bps_burned": 46116860184273879,
+    "i64max_50bps_new_liquid": 9177255176670501928,
+    "i64max_1bps_burned": 922337203685477,
+    "i64max_9999bps_burned": 9222449699651090329,
+    "i64max_9999bps_new_liquid": 922337203685478,
+    "i64max_10000bps_burned": 9223372036854775807,
+    "i64max_both_5000bps_burned": 9223372036854775806,
+    "i64max_both_5001bps_sat_burned": 9223372036854775807,
+    "zero_bps_burned": 0,
+    "full_bps_burned": 1000000,
+    "full_bps_new_liquid": 0,
+    "full_bps_new_escrowed": 0,
+    "odd_37bps_single_burned": 8266,
+    "odd_37bps_split3_burned": 8265,
+    "odd_adv10_burned": 0,
+    "odd_adv10_bound_ok": true,
+    "granularity_50bps": 200,
+    "granularity_37bps": 10000,
+    "reject_neg_liquid": true,
+    "reject_neg_escrowed": true,
+    "reject_bps_neg": true,
+    "reject_bps_over": true
+  }
+}

@@ -1,0 +1,20 @@
+# Node / npm
+node_modules/
+*.tgz
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Java
+*.class
+java21/out/
+
+# Native C/C++/Rust build artifacts
+*.o
+*.out
+*.dSYM/
+
+# OS / Editor
+.DS_Store
+*.swp

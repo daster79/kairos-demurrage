@@ -1,0 +1,117 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Kairos Rails Contributors
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags:
+      - "v*"
+      - "go/v*"
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-linux:
+    name: Full 7-Language Verification & TypeScript Tarball Check (Linux x86_64)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go 1.24
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache: false
+
+      - name: Set up OpenJDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Print toolchain versions
+        run: |
+          uname -a
+          node --version
+          npm --version
+          javac -version
+          cc --version | head -n 1
+          c++ --version | head -n 1
+          go version
+          rustc --version
+          python3 --version
+
+      - name: Run full 7-language verification & parity suite
+        run: bash scripts/verify_all.sh
+
+      - name: Verify root npm tarball + TypeScript declarations (tsc --strict)
+        run: |
+          STAGE="$(mktemp -d)"
+          npm pack --pack-destination "$STAGE"
+          cd "$STAGE"
+          npm init -y >/dev/null
+          npm pkg set type=module
+          npm install --no-audit --no-fund ./kairos-demurrage-*.tgz typescript @types/node
+          cat <<'EOF' > check.ts
+          import {
+            BPS_DENOMINATOR,
+            INT64_MAX,
+            analyzeSybilSplit,
+            applyBatchDemurrage,
+            applyFlatSybilInvariantDemurrage,
+            applyFlatSybilInvariantDemurrageBigInt,
+            mulDivBps,
+            roundingGranularity,
+            satAddI64,
+            type AccountBalance,
+            type BigDemurrageResult,
+            type DemurrageResult,
+            type SybilSplitAnalysis,
+          } from "kairos-demurrage";
+
+          const whale: DemurrageResult = applyFlatSybilInvariantDemurrage(600_000, 400_000, 50);
+          const accts: AccountBalance[] = Array.from({ length: 10 }, () => ({
+            liquid: 60_000,
+            escrowed: 40_000,
+          }));
+          const batch = applyBatchDemurrage(accts, 50);
+          const analysis: SybilSplitAnalysis = analyzeSybilSplit(600_000, 400_000, accts, 50);
+          const max50: BigDemurrageResult = applyFlatSybilInvariantDemurrageBigInt(INT64_MAX, 0n, 50);
+
+          if (
+            BPS_DENOMINATOR !== 10_000 ||
+            whale.burned !== 5_000 ||
+            batch.totalBurned !== 5_000 ||
+            !analysis.zeroEvasion ||
+            !analysis.withinRoundingBound ||
+            mulDivBps(1_000_000, 50) !== 5_000 ||
+            roundingGranularity(50) !== 200 ||
+            max50.burned !== 46_116_860_184_273_879n ||
+            satAddI64(INT64_MAX, 1n) !== INT64_MAX
+          ) {
+            throw new Error("kairos-demurrage strict TS verification failed");
+          }
+          console.log("TS_TARBALL_STRICT_CHECK=PASS");
+          EOF
+          npx tsc --strict --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --types node check.ts
+          node check.ts
+          rm -rf "$STAGE"

@@ -1,0 +1,51 @@
+{
+  "name": "kairos-demurrage",
+  "version": "1.0.0",
+  "description": "Flat Sybil-invariant demurrage over (liquid + escrowed) balances using overflow-free exact integer and BigInt math (0.00% whale-split or escrow-hiding evasion).",
+  "license": "MIT",
+  "type": "module",
+  "main": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs",
+      "default": "./src/index.mjs"
+    }
+  },
+  "files": [
+    "src/index.mjs",
+    "src/index.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/daster79/kairos-demurrage.git"
+  },
+  "homepage": "https://github.com/daster79/kairos-demurrage#readme",
+  "bugs": {
+    "url": "https://github.com/daster79/kairos-demurrage/issues"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "prepublishOnly": "npm test"
+  },
+  "keywords": [
+    "demurrage",
+    "sybil-resistance",
+    "tokenomics",
+    "economics",
+    "bigint",
+    "typescript",
+    "esm",
+    "zero-dependencies",
+    "kairos",
+    "escrow",
+    "fixed-point",
+    "basis-points"
+  ]
+}

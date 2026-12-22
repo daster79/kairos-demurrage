@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Kairos Rails Contributors
+
+name: Publish npm Package (kairos-demurrage)
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish-npm:
+    name: Typecheck, Test & Publish kairos-demurrage to npm
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Verify packed tarball + strict TypeScript declarations
+        run: |
+          STAGE="$(mktemp -d)"
+          npm pack --pack-destination "$STAGE"
+          cd "$STAGE"
+          npm init -y >/dev/null
+          npm pkg set type=module
+          npm install --no-audit --no-fund ./kairos-demurrage-*.tgz typescript @types/node
+          cat <<'EOF' > check.ts
+          import {
+            INT64_MAX,
+            applyFlatSybilInvariantDemurrage,
+            applyFlatSybilInvariantDemurrageBigInt,
+            satAddI64,
+            type BigDemurrageResult,
+            type DemurrageResult,
+          } from "kairos-demurrage";
+
+          const whale: DemurrageResult = applyFlatSybilInvariantDemurrage(600_000, 400_000, 50);
+          const max50: BigDemurrageResult = applyFlatSybilInvariantDemurrageBigInt(INT64_MAX, 0n, 50);
+          if (whale.burned !== 5_000 || max50.burned !== 46_116_860_184_273_879n || satAddI64(INT64_MAX, 1n) !== INT64_MAX) {
+            throw new Error("kairos-demurrage publish check failed");
+          }
+          EOF
+          npx tsc --strict --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --types node check.ts
+          node check.ts
+          rm -rf "$STAGE"
+
+      - name: Publish to npmjs.org
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --provenance --access public
